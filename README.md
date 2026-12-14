@@ -6,7 +6,11 @@ packages — only the Flutter SDK.
 ## Features
 
 - Tap the ingredients in the order shown on the order card
-- Five recipes: Koshari, Hawawshi, Grilled Fish, Feteer, Mint Tea
+- **55 Egyptian recipes** across breakfast, popular dishes, grills, tagines,
+  desserts and drinks — each with its own step sequence (imported from the
+  original Ahl Masr recipe data)
+- Recipes carry Arabic and English names (e.g. Fava Beans with Country Ghee,
+  Hot Sesame Falafel Platter, Koshari, Hawawshi, Feteer...)
 - Live order timer, three lives, coin rewards and round bonuses
 - Three upgrades: faster grill (+2s per order), extra heart, bigger tips (+20%)
 - Level progression with increasing order targets
@@ -16,7 +20,8 @@ packages — only the Flutter SDK.
 ## Project structure
 
 ```
-lib/main.dart          All game code (state, screens, localisation)
+lib/main.dart          Game state, screens and localisation
+lib/recipes.dart       55 Egyptian recipes (id, AR/EN name, emoji steps, price, level)
 android/               Android runner
 web/                   Web runner
 test/widget_test.dart  Smoke test

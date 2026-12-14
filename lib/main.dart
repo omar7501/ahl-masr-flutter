@@ -1,7 +1,8 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'recipes.dart';
 
 void main() => runApp(const AhlMasrApp());
 
@@ -79,36 +80,7 @@ class L10n {
 // ─────────────────────────────────────────────────────────────
 // Models
 // ─────────────────────────────────────────────────────────────
-class Recipe {
-  final String nameEn;
-  final String nameAr;
-  final List<String> steps;
-  final int coins;
-  final int seconds;
-  const Recipe(this.nameEn, this.nameAr, this.steps, this.coins, this.seconds);
-  String name(bool ar) => ar ? nameAr : nameEn;
-}
-
-const kIngredients = <String, String>{
-  'bread': '🥖',
-  'meat': '🥩',
-  'onion': '🧅',
-  'tomato': '🍅',
-  'cheese': '🧀',
-  'salad': '🥗',
-  'rice': '🍚',
-  'fish': '🐟',
-  'lemon': '🍋',
-  'tea': '🍵',
-};
-
-const kRecipes = <Recipe>[
-  Recipe('Koshari', 'كشري', ['rice', 'onion', 'tomato'], 30, 18),
-  Recipe('Hawawshi', 'حواوشي', ['bread', 'meat', 'onion'], 40, 20),
-  Recipe('Grilled Fish', 'سمك مشوي', ['fish', 'lemon', 'salad'], 55, 22),
-  Recipe('Feteer', 'فطيرة', ['bread', 'cheese', 'meat'], 45, 19),
-  Recipe('Mint Tea', 'شاي بالنعناع', ['tea', 'lemon'], 20, 14),
-];
+// Recipes are defined in recipes.dart (55 Egyptian dishes).
 
 class GameState extends ChangeNotifier {
   int coins = 120;
@@ -123,7 +95,7 @@ class GameState extends ChangeNotifier {
   int targetOrders = 4;
   bool roundOver = false;
 
-  Recipe? order;
+  RecipeDef? order;
   List<String> progress = [];
   int secondsLeft = 0;
   Timer? _ticker;
@@ -240,7 +212,7 @@ class GameState extends ChangeNotifier {
     }
     progress.add(ingredient);
     if (progress.length == o.steps.length) {
-      final gain = (o.coins * tipFactor).round();
+      final gain = (o.price * tipFactor).round();
       coins += gain;
       score += gain;
       servedInRound++;
@@ -536,7 +508,7 @@ class _GameScreenState extends State<GameScreen> {
                                     border: Border.all(color: Colors.white24),
                                   ),
                                   alignment: Alignment.center,
-                                  child: Text(kIngredients[s] ?? '?',
+                                  child: Text(s,
                                       style: const TextStyle(fontSize: 26)),
                                 );
                               }).toList(),
@@ -553,13 +525,13 @@ class _GameScreenState extends State<GameScreen> {
                         crossAxisCount: 4,
                         mainAxisSpacing: 10,
                         crossAxisSpacing: 10,
-                        children: kIngredients.entries.map((e) {
+                        children: _pool(g).map((emoji) {
                           return InkWell(
                             borderRadius: BorderRadius.circular(16),
                             onTap: g.roundOver
                                 ? null
                                 : () {
-                                    final r = g.tap(e.key);
+                                    final r = g.tap(emoji);
                                     if (r == 'wrong') _showToast(l.t('wrong'));
                                     if (r == 'complete') _showToast(l.t('correct'));
                                   },
@@ -570,7 +542,7 @@ class _GameScreenState extends State<GameScreen> {
                                 border: Border.all(color: Colors.white12),
                               ),
                               alignment: Alignment.center,
-                              child: Text(e.value, style: const TextStyle(fontSize: 30)),
+                              child: Text(emoji, style: const TextStyle(fontSize: 30)),
                             ),
                           );
                         }).toList(),
@@ -618,6 +590,20 @@ class _GameScreenState extends State<GameScreen> {
         ),
       ),
     );
+  }
+
+  List<String> _pool(GameState g) {
+    final order = g.order;
+    final steps = order?.steps ?? const <String>[];
+    final set = <String>{...steps};
+    var i = 0;
+    for (final e in kAllEmojis) {
+      if (set.length >= 12) break;
+      set.add(e);
+      if (++i > 60) break;
+    }
+    final list = set.toList()..shuffle(Random(steps.length + g.servedInRound));
+    return list;
   }
 
   Widget _pill(String text) => Container(
